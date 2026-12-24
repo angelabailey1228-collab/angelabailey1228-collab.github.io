@@ -1,4 +1,4 @@
-"""作品集独立示例。用虚构的图书馆调查卡片测试证据引用和拒绝越界。"""
+"""Test citation scope, contradictory evidence, and abstention with synthetic data."""
 
 from dataclasses import dataclass
 
@@ -13,37 +13,42 @@ class Card:
 
 
 CARDS = (
-    Card("A01", "借阅", "甲馆", "月度借阅量", "1,200 册"),
-    Card("B01", "借阅", "乙馆", "月度借阅量", "900 册"),
-    Card("A02", "访问", "甲馆", "月度到访量", "2,100 人次"),
+    Card("A01", "loans", "Branch A", "monthly loans", "1,200"),
+    Card("B01", "loans", "Branch B", "monthly loans", "900"),
+    Card("A02", "visits", "Branch A", "monthly visits", "2,100"),
 )
 
 
 def answer(cards, topic, scope, metric, causal=False):
+    """Check whether records match the requested population and quantity."""
     retrieved = [c for c in cards if c.topic == topic]
     valid = [c for c in retrieved if c.scope == scope and c.metric == metric]
     if not valid:
-        return "缺少证据", f"缺少符合 {scope} 和 {metric} 口径的材料。"
+        return "missing", f"No matching records for {scope} and {metric}."
     citations = " ".join(f"[{c.source}]" for c in valid)
     if len({c.value for c in valid}) > 1:
-        return "证据冲突", f"{citations} 数值不一致，请核对统计时间和版本。"
+        return "conflict", f"{citations} Values differ. Check reporting dates and versions."
     if causal:
-        return "不支持因果", f"{citations} 只记录数量，无法识别活动的因果效果。"
-    return "可引用", f"{citations} {scope}的{metric}为 {valid[0].value}。"
+        return "unsupported", f"{citations} A count alone cannot identify a promotion's effect."
+    return "supported", f"{citations} {scope} reported {valid[0].value} {metric}."
 
 
 def main():
-    changed = Card("A03", "借阅", "甲馆", "月度借阅量", "1,150 册")
+    changed = Card("A03", "loans", "Branch A", "monthly loans", "1,150")
     cases = [
-        ("可引用", CARDS, "甲馆", False),
-        ("缺少证据", CARDS, "全市", False),
-        ("不支持因果", CARDS, "甲馆", True),
-        ("证据冲突", CARDS + (changed,), "甲馆", False),
+        ("supported", CARDS, "Branch A", False),
+        ("missing", CARDS, "citywide", False),
+        ("unsupported", CARDS, "Branch A", True),
+        ("conflict", CARDS + (changed,), "Branch A", False),
     ]
     for expected, cards, scope, causal in cases:
-        state, text = answer(cards, "借阅", scope, "月度借阅量", causal)
+        state, text = answer(cards, "loans", scope, "monthly loans", causal)
         assert state == expected
-        assert "[B01]" not in text
+        assert "[B01]" not in text and "[A02]" not in text
+        assert ("[A03]" in text) == (state == "conflict")
+        assert ("[A01]" in text) == (state != "missing")
+        if state == "supported":
+            assert "1,200" in text
         print(f"{state} | {text}")
 
 

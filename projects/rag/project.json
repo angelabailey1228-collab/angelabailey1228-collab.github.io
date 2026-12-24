@@ -1,9 +1,9 @@
 {
-  "title": "心理健康研究助手",
+  "title": "Evidence checks for retrieval-augmented answers",
   "group": "model",
   "order": 70,
-  "context": "子项目负责人",
-  "method": "RAG · QDoRA",
-  "summary": "从 294 个数据集条目出发，核查检索证据能否支撑回答。",
+  "context": "Retrieval evaluation lead",
+  "method": "Retrieval · QDoRA · Evaluation",
+  "summary": "Four synthetic tests check citation scope, missing evidence, unsupported causal claims, and conflicting sources.",
   "demo": "demo.py"
 }
