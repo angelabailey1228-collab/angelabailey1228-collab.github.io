@@ -1,9 +1,9 @@
 {
-  "title": "多模态皮肤影像识别",
+  "title": "Text supervision for skin imaging",
   "group": "model",
   "order": 40,
-  "context": "深度学习",
+  "context": "Image classification",
   "method": "PubMedCLIP · DINOv2",
-  "summary": "在 198 类纯图像迁移任务中，文本监督后融合的 Top-1 为 62.78%。",
+  "summary": "On SD-198, text supervision lifted image-only top-1 accuracy by 0.71 percentage points over standard fusion.",
   "demo": "demo.py"
 }

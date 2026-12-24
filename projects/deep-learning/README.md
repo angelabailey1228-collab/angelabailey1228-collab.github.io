@@ -1,36 +1,40 @@
-# 皮肤影像识别 · 没有临床文本时，训练中学到的信息还能用吗？
+# Text supervision for skin imaging
 
-**深度学习课程团队项目** · 多模态表示、患者分组验证、小样本迁移
+Can a model trained with paired clinical text still benefit when it only sees images at inference? On SD-198, our model reached **62.78% top-1 accuracy**. Standard two-model fusion reached 62.08%. Text supervision accounted for 0.71 percentage points of the 2.76-point gain over DINOv2, using unrounded averages.
 
-我们先在 ISIC 2024 上比较临床资料的两种表达方式，再把图文配对中学到的信息迁移到只有图像的 SD-198。后者有 198 个类别。用全部训练图像时，最终模型的 Top-1 准确率达到 **62.78%**，较单独使用 DINOv2 高 **2.76 个百分点**。
+## Recompute the metrics
 
-![七字段和九字段文本比同字段表格多检出 20 和 19 张，扩展文本仅多 2 张](cover.png)
+From this directory, run the [Python script](demo.py) with the standard library.
 
-## 第一步 · 区分信息的表达方式和数量
+```bash
+python demo.py
+```
 
-课程实验保留 400,945 张明确标注为良性或恶性的图像。我们按患者做五折划分，固定 PubMedCLIP 图像特征和加权逻辑回归，在每折训练侧另留验证集，按 5% 的目标误报率选定阈值。下表汇总五折测试结果。
+The [aggregate counts](results.csv) cover four pooled ISIC comparisons and 27 SD-198 runs. The script checks the denominators, recomputes false-positive rates and detection counts, then averages top-1 and top-5 scores across splits. The repository excludes patient records, images and model weights.
 
-| 图像之外的输入 | 表格检出 / 393 | 文本检出 / 393 | 表格 / 文本误报率 | 净增张数及 95% 区间 |
+## ISIC 2024 · Encoding the same metadata
+
+Our team retained 400,945 images with binary labels, including 393 images of malignant lesions. We grouped images by patient across five folds. Within each training fold we reserved validation data to select a threshold targeting a 5% false-positive rate (FPR). We kept the PubMedCLIP image features and weighted logistic regression fixed while changing the metadata encoding.
+
+| Fields | Tabular hits / 393 | Text hits / 393 | FPR, tabular / text | Extra hits (95% CI) |
 | --- | ---: | ---: | ---: | ---: |
-| 同一组七个字段 | 242 | 262 | 5.119% / 5.085% | +20 [6, 33] |
-| 同一组九个字段 | 245 | 264 | 5.135% / 5.103% | +19 [4, 33] |
+| Seven | 242 | 262 | 5.119% / 5.085% | +20 [6, 33] |
+| Nine | 245 | 264 | 5.135% / 5.103% | +19 [4, 33] |
 
-七字段包括年龄、性别、部位、最长径和三项外观特征。补充面积与颜色对比度并压缩文本后，仅多检出 **2 张**，按患者配对重采样 2,000 次的 95% 区间为 [−9, 14]。这一差值不能说明扩充字段有稳定收益，后续选择七字段文本做监督。
+![Net changes in detected malignant images. Encoding seven or nine fields as text added 20 or 19 detections. Expanding the text added two.](cover.png)
 
-## 第二步 · 测试时只给图像
+The seven fields captured age, sex, anatomical site, longest diameter and three appearance features. Adding area and color contrast while shortening the text produced just **two additional detections**, with a 95% interval of [−9, 14]. We used the seven-field representation for transfer. The team estimated intervals from 2,000 paired bootstrap samples grouped by patient. Recomputing these intervals would require individual predictions and patient group IDs.
 
-我们在源任务上训练一个视觉适配器，让图像特征能够预测与之配对的文本特征。转到 SD-198 后，模型只读取图像，融合适配后的 PubMedCLIP 与 DINOv2 分类分数。加入普通双模型融合组，有助于分辨融合本身和文本监督各自带来的变化。
+## SD-198 · Image-only transfer
 
-| Top-1 准确率 | 每类 5 张 | 每类至多 20 张 | 全部 5,267 张训练图 |
+A visual adapter learned to predict text embeddings from the paired images. On the 198-category target task, we combined the adapted PubMedCLIP scores with DINOv2 predictions. The standard fusion baseline isolates how much the second visual model already contributes.
+
+| Top-1 accuracy | 5 images per category | Up to 20 per category | All 5,267 training images |
 | --- | ---: | ---: | ---: |
 | DINOv2 | 32.84% | 52.89% | 60.02% |
-| 普通双模型融合 | 35.34% | 55.92% | 62.08% |
-| 文本监督后融合 | **35.60%** | **56.51%** | **62.78%** |
+| Standard fusion | 35.34% | 55.92% | 62.08% |
+| Text-supervised fusion | **35.60%** | **56.51%** | **62.78%** |
 
-全量训练时，普通融合带来 2.05 个百分点的提升，加入文本监督再增加 0.71 个百分点。差值由舍入前的三次划分均值计算。每个随机种子下的测试集固定，不同种子之间可能有图像重叠。这些结果仅用于课程方法比较，不能用于临床决策。
+Each score weights three stratified splits equally. Models share the same test images within a split, and images may recur across splits. With all training images, the final model reached **86.33% top-5 accuracy**. These benchmark results do not establish clinical performance.
 
-## 复核结果
-
-在本目录运行 `python demo.py`，无需安装依赖。[脚本](demo.py) 读取[课程实验汇总计数](results.csv)，复算检出差、测试误报率、Top-1 和最终模型的 Top-5。ISIC 行的 `targets` 表示恶性图像数，SD-198 行表示该次划分的测试图像数。配对区间取自课程实验记录，复算区间需逐图预测和患者分组信息。本目录不含影像、患者记录或模型权重。
-
-[返回作品集](../../README.md)
+[Back to projects](../../README.md)
