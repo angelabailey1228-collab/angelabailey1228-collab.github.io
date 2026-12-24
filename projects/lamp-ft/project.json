@@ -1,0 +1,9 @@
+{
+  "title": "LAMP-FT 多智能体研究",
+  "group": "quant",
+  "order": 90,
+  "context": "科研助理",
+  "method": "时间序列 · 消融实验",
+  "summary": "对齐 2,038 个观测日，区分语言信息增益与额外调用成本。",
+  "demo": "demo.py"
+}
