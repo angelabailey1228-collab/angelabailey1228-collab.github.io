@@ -1,0 +1,9 @@
+{
+  "title": "BSD68 图像去噪",
+  "group": "model",
+  "order": 60,
+  "context": "试验设计",
+  "method": "全因子试验 · 响应面",
+  "summary": "统一配置在中等噪声下胜出 20 张，强噪声下只胜出 1 张。",
+  "demo": "demo.py"
+}
