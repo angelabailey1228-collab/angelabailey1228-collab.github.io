@@ -1,0 +1,9 @@
+{
+  "title": "北京公共充电站",
+  "group": "analysis",
+  "order": 10,
+  "context": "多元统计分析",
+  "method": "PCA · 典型相关",
+  "summary": "853 万笔订单中，怎样区分站点规模与单位功率产出？",
+  "demo": "demo.py"
+}
