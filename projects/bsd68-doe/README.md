@@ -1,41 +1,42 @@
-# BSD68 图像去噪 · 一组参数能适应所有噪声吗？
+# BSD68 denoising benchmark
 
-**试验设计课程 · 团队项目 · 我负责 A 组的图像下载、预处理与实验标签整理**
+A bilateral filter tuned at a noise standard deviation of 25 beat a noise-specific baseline on **20 of 20** held-out images at that level. At a standard deviation of 50, it won on **one of 20**. We tested whether a single configuration could replace separate settings for different noise levels.
 
-在中等噪声下调好的双边滤波器，遇到强噪声后还能保持优势吗？我们把同一张带噪图像交给不同方案处理，比较各自恢复出的图像与原图有多接近。
+![Mean PSNR differences between a fixed tuned filter and noise-specific settings were −1.03, +0.93 and −2.29 dB at noise levels 15, 25 and 50.](cover.png)
 
-![统一配置相比分档配置在三种噪声下的 PSNR 分别改变 −1.03、+0.93 和 −2.29 dB](cover.png)
+## Recompute the paired comparisons
 
-## 怎样让不同算法拿到同一道题
-
-我整理了 68 张灰度图，以原图作为干净参考，按原图编号分成 48 张开发图和 20 张留出图。每张图做 5 次噪声重复，每次把同一份随机扰动按 15、25、50 三档标准差缩放，得到 **1,020 份带噪输入**。图像编号、重复编号与噪声档位共同标识一份输入，便于核对各算法是否用了相同的数据。
-
-团队在开发集交叉比较高斯、中值、双边三种滤波器，三档噪声和 3、5、7 三种窗口边长。3 × 3 × 3 全因子设计产生 6,480 条记录。统计比较先在每张图内平均 5 次重复，再以图像为单位配对。
-
-## 结果怎样改变方案选择
-
-我们比较了两种选择。**分档方案 V2** 在每档选用开发集平均峰值信噪比（PSNR）最高的配置，依次为双边 7×7、高斯 5×5、高斯 7×7。**统一方案 V3** 在中等噪声下用响应面法调整双边滤波的灰度和空间尺度，随后在三档都使用这一套 7×7 配置。
-
-| 噪声标准差 | V2 平均 PSNR | V3 平均 PSNR | V3 − V2 | 差值的 95% 区间 | V3 胜出图数 |
-| ---: | ---: | ---: | ---: | ---: | ---: |
-| 15 | 29.39 | 28.36 | −1.03 | [−1.54, −0.51] | 4 / 20 |
-| 25 | 25.91 | 26.84 | +0.93 | [+0.63, +1.22] | 20 / 20 |
-| 50 | 22.87 | 20.59 | −2.29 | [−2.71, −1.86] | 1 / 20 |
-
-PSNR 以 dB 计，越高越好。差值由未舍入的均值计算，区间为逐档配对 t 区间，未作多重比较校正。
-
-**中等噪声下，统一方案在 20 张图上全部胜出。强噪声下，它只在 1 张图上占优。** 两套方案可能同时改变算法和窗口。若只关心双边滤波本身的调参收益，应固定算法和窗口，与默认双边 7×7（V0）比较。中等噪声下，这一差值为 +2.87 dB。
-
-## 复核结果
-
-在本目录运行 [demo.py](demo.py)，仅需 Python 3 标准库。脚本从 [39 行汇总表](results.csv) 中重新选择各档配置，计算配对均值差及区间。表格保留了 V3 与 V2 逐图差值的样本标准差和胜出图数，可复算区间，未提供逐图记录或原始图像。
+Run the [verification script](demo.py) from this directory with the Python standard library.
 
 ```bash
 python demo.py
 ```
 
-首次验证比较未滤波输入（V1）、V2 和 V3。后续在相同的 20 张图上加入 V0，四方案复算共 1,200 条记录。上表采用复算结果。若要检验对新场景的适用性，还需要另一批未见图像和更接近真实拍摄的噪声。
+The [39-row summary](results.csv) contains 27 development configurations and 12 holdout results. The script selects the best development configuration at each noise level, verifies the holdout mapping and reconstructs paired intervals from the reported standard deviations. Re-running the filters requires the original images.
 
-数据来源为 BSD68 灰度自然图像集。原始数据集参见 Martin 等，*A Database of Human Segmented Natural Images and its Application to Evaluating Segmentation Algorithms and Measuring Ecological Statistics*，ICCV 2001。
+## Matched inputs
 
-[返回作品集](../../README.md)
+I downloaded and preprocessed the images and prepared the experiment labels. Our team assigned 48 grayscale images to development and held out 20 by image ID. For each image, we generated five noise draws and scaled each draw to three standard deviations, producing **1,020 noisy inputs**. The tuple of image ID, draw and noise level identifies the exact input shared by all filters.
+
+We crossed Gaussian, median and bilateral filters with window sizes of 3, 5 and 7 pixels per side and three noise levels. This yielded 48 × 5 × 27 = 6,480 development measurements. For inference we averaged the five draws within each image and then paired the two methods on image ID.
+
+## Holdout results
+
+- **V2** selects the highest mean development peak signal-to-noise ratio (PSNR) at each level. The selected filters were bilateral 7×7, Gaussian 5×5 and Gaussian 7×7 in order of increasing noise.
+- **V3** uses one bilateral 7×7 filter throughout. A response surface fitted at the middle noise level guided the choice of spatial and intensity scales.
+
+| Noise SD | V2 (dB) | V3 (dB) | V3 − V2 (dB) | 95% CI (dB) | V3 wins |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 15 | 29.39 | 28.36 | −1.03 | [−1.54, −0.51] | 4 / 20 |
+| 25 | 25.91 | 26.84 | +0.93 | [+0.63, +1.22] | 20 / 20 |
+| 50 | 22.87 | 20.59 | −2.29 | [−2.71, −1.86] | 1 / 20 |
+
+Higher PSNR indicates better reconstruction. Differences use unrounded means. Each paired t interval uses 19 degrees of freedom and applies to one noise level, without correction for multiple comparisons.
+
+## Separating tuning from filter choice
+
+V2 and V3 can differ in both filter and window size. Against the default bilateral 7×7 filter (V0), tuning improved PSNR by **2.87 dB** at the middle noise level. The original evaluation included the noisy input (V1), V2 and V3. Adding V0 brought the count to 1,200 measurements on the same 20 images. Testing generalization would require new images and noise patterns.
+
+BSD68 uses images from the Berkeley segmentation dataset described by Martin et al. in “A Database of Human Segmented Natural Images and its Application to Evaluating Segmentation Algorithms and Measuring Ecological Statistics” (ICCV 2001).
+
+[Back to projects](../../README.md)

@@ -16,7 +16,7 @@ def main():
     assert sum(int(r["images"]) * int(r["repeats"]) for r in dev) == 6480
     assert sum(int(r["images"]) * int(r["repeats"]) for r in hold.values()) == 1200
 
-    print("配对 PSNR 差值和逐档 95% t 区间，单位 dB")
+    print("Paired PSNR differences and pointwise 95% t intervals (dB)")
     for sigma in SIGMAS:
         options = [r for r in dev if int(r["sigma"]) == sigma]
         assert len({(r["algorithm"], r["window"]) for r in options}) == 9
@@ -32,13 +32,13 @@ def main():
         wins = int(tuned["v3_wins_psnr"])
         assert 0 <= wins <= n
         print(
-            f"σ={sigma}  V2={best['config']} {best['algorithm']} {best['window']}×{best['window']}"
-            f"  V3−V2={diff:+.2f} [{diff-margin:+.2f}, {diff+margin:+.2f}]  V3 胜出 {wins}/{n}"
+            f"sigma={sigma}  V2={best['config']} {best['algorithm']} {best['window']}x{best['window']}"
+            f"  V3-V2={diff:+.2f} [{diff-margin:+.2f}, {diff+margin:+.2f}]  V3 wins {wins}/{n}"
         )
         if sigma == 25:
             fixed = float(tuned["psnr_db"]) - float(baseline["psnr_db"])
             assert isclose(fixed, 2.873, abs_tol=0.0005)
-            print(f"       固定双边 7×7 时，V3−V0={fixed:+.2f} dB")
+            print(f"       Bilateral filter, fixed 7x7 window: V3-V0={fixed:+.2f} dB")
 
 
 if __name__ == "__main__":
