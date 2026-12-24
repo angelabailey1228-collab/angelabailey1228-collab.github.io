@@ -1,4 +1,4 @@
-"""Recompute charging-station utilization and check the course team's PCA/CCA summaries."""
+"""Recompute charging-station utilization and check the team's PCA/CCA summaries."""
 import csv
 from math import isclose
 from pathlib import Path
@@ -16,8 +16,8 @@ def check_model_summaries():
     assert round(total_explained, 4) == 0.8599
     assert round(peak_explained, 4) == 0.2080
     assert round(redundancy, 4) == 0.4002
-    print(f"7 月 PCA 前三维 ｜ 总方差解释率 {total_explained:.2%}，高峰占比共同度 {peak_explained:.2%}")
-    print(f"7 月 CCA 第一对 ｜ 需求侧冗余度 {redundancy:.2%}")
+    print(f"July PCA, first three components | explained variance {total_explained:.2%} | peak-share communality {peak_explained:.2%}")
+    print(f"July CCA, first pair | demand redundancy {redundancy:.2%}")
 
 
 def metrics(row):
@@ -33,7 +33,11 @@ def metrics(row):
 
 
 def main():
-    cohorts = {"all": "全部观测站", "matched": "共同站点", "consistent": "设施计数一致的共同站点"}
+    cohorts = {
+        "all": "All active stations",
+        "matched": "Matched stations",
+        "consistent": "Matched with consistent equipment counts",
+    }
     months = ["2025-01", "2025-07"]
     with Path(__file__).with_name("results.csv").open(encoding="utf-8", newline="") as f:
         records = list(csv.DictReader(f))
@@ -51,10 +55,10 @@ def main():
             assert all(jan[f] == jul[f] for f in ("stations", "guns", "days"))
         f1, t1, u1 = metrics(jan)
         f2, t2, u2 = metrics(jul)
-        print(f"{label} ｜ 1 月 {u1:.3%} → 7 月 {u2:.3%}，相差 {(u2 - u1)*100:+.3f} 个百分点")
+        print(f"{label} | Jan {u1:.3%} -> Jul {u2:.3%} | change {(u2 - u1)*100:+.3f} pp")
         if key == "matched":
-            print(f"  每枪日均订单 {f1:.3f} → {f2:.3f}（{f2/f1 - 1:+.1%}）")
-            print(f"  每单平均分钟 {t1:.2f} → {t2:.2f}（{t2/t1 - 1:+.1%}）")
+            print(f"  Sessions per connector-day {f1:.3f} -> {f2:.3f} ({f2/f1 - 1:+.1%})")
+            print(f"  Minutes per session {t1:.2f} -> {t2:.2f} ({t2/t1 - 1:+.1%})")
     check_model_summaries()
 
 

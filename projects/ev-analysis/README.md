@@ -1,36 +1,50 @@
-# 北京公共充电站｜装机功率更高，单位产出也更高吗？
+# EV charging in Beijing
 
-**多元统计分析 · 课程团队项目**　｜　订单清洗、站点配对、主成分分析（PCA）、典型相关分析（CCA）
+Across **5,661 stations** active in both January and July 2025, connector utilization rose by 4.421 percentage points. Sessions per connector-day more than doubled while the average session shortened by nearly 11 minutes. Tracking the same stations separates this change from the expansion in station coverage.
 
-2025 年 7 月，北京样本站点的装机功率与日均充电量的 Spearman 秩相关为 **0.747**。把日均充电量除以装机功率后，这个相关系数降至 **0.107**。大站通常交付更多电量，但只看业务总量，难以判断扩容能否改善单位功率产出。
+![At matched stations, sessions per connector-day increased from 0.968 to 2.262 while mean session duration fell from 67.78 to 57.14 minutes.](cover.png)
 
-![两个月都有订单的 5,661 座站，日均订单增加，每单时长缩短，枪时利用率上升](cover.png)
+## Recompute the station metrics
 
-## 先固定站点，再比较两个月
+From this directory, run the [verification script](demo.py) with the Python standard library.
 
-团队按充电开始时间归月，剔除 1 月缺失及极端记录 1,199 笔，另存 7 月文件中从 6 月开始的 13,493 笔订单。2025 年 1 月和 7 月共保留 **8,530,003 笔订单**，汇成 14,209 条站点月记录。为区分站点覆盖变化和同站业务变化，分别计算三个样本的汇总枪时利用率。
+```bash
+python demo.py
+```
 
-| 样本 | 1 月站数 | 7 月站数 | 1 月利用率 | 7 月利用率 | 差值（百分点） |
+The script reads [six cohort totals](results.csv). The `guns` field counts installed connectors. For each cohort it calculates utilization as total session minutes divided by the available connector-minutes. Multiplying sessions per connector-day by mean session duration and dividing by 1,440 yields the same result.
+
+The script also uses the team's reported eigenvalues and loadings to verify three model diagnostics. Fitting the models or recalculating the correlations requires station-level data.
+
+## Station matching
+
+Our team assigned sessions to the month in which charging began. We excluded 1,199 incomplete or extreme January records and set aside 13,493 sessions in the July file that started in June. The remaining **8,530,003 sessions** yielded 14,209 station-month records.
+
+| Cohort | Jan stations | Jul stations | Jan utilization | Jul utilization | Change (pp) |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 当月有订单的全部站点 | 6,242 | 7,967 | 4.528% | 8.852% | +4.324 |
-| 两月均有订单的站点 | 5,661 | 5,661 | 4.555% | 8.975% | +4.421 |
-| 再剔除桩数或枪数与分项合计不符的站点 | 5,639 | 5,639 | 4.533% | 8.926% | +4.393 |
+| All active | 6,242 | 7,967 | 4.528% | 8.852% | +4.324 |
+| Active in both months | 5,661 | 5,661 | 4.555% | 8.975% | +4.421 |
+| Matched, consistent equipment counts | 5,639 | 5,639 | 4.533% | 8.926% | +4.393 |
 
-固定 5,661 站后，每枪日均订单从 **0.968 增至 2.262 笔**，每单平均时长从 **67.78 降至 57.14 分钟**。两者相乘再除以全天 1,440 分钟，得到表中的利用率。差值用未舍入值计算。该口径假设配置枪数整月可用，未校正设备停机和时长重叠。两个月的差异不能单独归因于季节。
+The cohorts overlap. Changes use unrounded rates. The denominator assumes every installed connector was available throughout the month. Equipment downtime and overlapping sessions could bias utilization. Two months alone cannot establish a seasonal effect.
 
-## 规模指标会掩盖哪些信息？
+## Station size and output per kW
 
-取 7 月有订单的 7,967 站，剔除设施计数不一致的 42 站，得到 **7,925 站、6,277,497 笔订单**。每站权重相同。团队汇总供给、需求和单位产出共八项指标，对六个非比例指标先做对数变换，再标准化全部指标。
+For the July analysis, we excluded 42 stations whose totals disagreed with their AC and DC equipment counts. This left 7,925 equally weighted stations and 6,277,497 sessions.
 
-- **降维时保留高峰信息。** 前三个主成分累计解释 85.99% 的总方差，却只解释高峰订单占比 20.80% 的变异。分析通勤时段时，应单列高峰占比。
-- **检验供需关联。** 供给侧使用装机功率、桩数和直流桩占比，需求侧使用日均订单、日均电量与高峰占比。第一对典型相关为 0.770，按空间网格分组的五折验证中，留出相关为 0.760–0.779。第一供给得分可解释三项标准化需求指标平均 40.02% 的方差。
+Installed power had a Spearman correlation of **0.747** with energy delivered per day. The correlation fell to **0.107** when we divided daily energy by installed power. Larger stations generally delivered more energy, but total throughput alone says little about output per kW. Capacity also appears in the denominator of that ratio, so these correlations cannot estimate the effect of adding equipment.
 
-需求指标仅覆盖已完成的订单，无法观测排队和放弃充电的用户。单位功率电量本身也以功率为分母，上述关联不能解释为增设设备的因果效果。
+## What the multivariate models retain
 
-## 复核汇总数字
+We log-transformed six non-ratio features and standardized all eight station indicators.
 
-在本目录运行 `python demo.py`，只需 Python 标准库。[脚本](demo.py) 从[六行汇总数据](results.csv)计算利用率及其分解，再用团队报告中的特征值和载荷复算 PCA 解释率、高峰占比共同度与 CCA 冗余度。示例未重新拟合模型，三组样本互有重叠，不能相加。
+- **Principal component analysis.** Three components captured 85.99% of total variance but only 20.80% of the variation in the share of peak-hour sessions. Keep peak share as a separate metric when assessing commuter demand.
+- **Canonical correlation analysis.** The supply variables were installed power, charger count and DC charger share. Demand used daily sessions, daily energy and peak share. The first canonical correlation was 0.770 and ranged from 0.760 to 0.779 in five spatially grouped holdout folds. The first supply score explained 40.02% of the variance in the three standardized demand metrics on average.
 
-数据来自 Wang 等发布的[北京公共充电交易与设施数据 V2](https://doi.org/10.6084/m9.figshare.31952289.v2)，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 署名。课程团队参考[原分析项目](https://github.com/liann-lab/beijing-ev-charging-analysis/tree/417e429e92c9c4e43805486f453a9fc63012095f)进行清洗、归月和站点汇总。本页仅展示团队汇总结果和独立复核代码。
+Completed sessions omit drivers who queued and left. The demand metrics therefore describe realized use.
 
-[返回作品集](../../README.md)
+## Data and attribution
+
+Wang et al. published the [Beijing public charging transaction and facility data, V2](https://doi.org/10.6084/m9.figshare.31952289.v2) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Our team adapted the cleaning, month assignment and station aggregation steps from the [reference analysis](https://github.com/liann-lab/beijing-ev-charging-analysis/tree/417e429e92c9c4e43805486f453a9fc63012095f). This directory contains aggregated results and a separate verification script.
+
+[Back to projects](../../README.md)
