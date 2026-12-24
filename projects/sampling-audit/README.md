@@ -1,38 +1,49 @@
-# 只核验 500 条记录，怎样估计模型的总体准确率？
+# Label-efficient model auditing
 
-**抽样调查课程项目** · 有限总体推断、分层抽样、辅助变量估计
+How accurately can we estimate a classifier's accuracy if we can check only 500 of its 6,513 predictions? Across 1,000 simulated audits, eight strata with Neyman allocation reduced root mean squared error (RMSE) from **1.479 to 1.110 percentage points**. That is a **24.91% relative reduction** versus simple random sampling. The underlying model stayed fixed.
 
-对于固定的 6,513 条测试记录，在每次只核验 500 条的条件下，八层奈曼分配将总体准确率估计的均方根误差（RMSE）从 **1.479 降到 1.110 个百分点**。同样的预算下，估计误差相对降低 24.91%。变化的是估计精度，分类模型始终相同。
+![Accuracy estimation error under simple random sampling and eight-stratum Neyman allocation at budgets of 100, 250, 500 and 1,000 labels.](cover.png)
 
-![四档核验样本量下，简单随机抽样与八层奈曼分配的误差比较](cover.png)
+## Recompute the comparisons
 
-## 怎样安排核验
+Run the [verification script](demo.py) from this directory with the Python standard library.
 
-团队使用 UCI Adult 数据集，19,536 条用于训练随机森林，6,512 条验证记录用于估计各层正确性指标的标准差，剩余 6,513 条作为固定的待审计总体。实验中先隐藏测试标签，模拟抽中后才核验，最终以已知总体真值评价估计误差。
+```bash
+python demo.py
+```
 
-- 五层方案按模型置信度分层。八层方案先按预测类别分组，再按组内置信度四分位划分。分层时不使用测试标签。
-- 等成本时，奈曼分配按层规模和层内标准差的乘积分配名额。对每条入样记录，用入样概率的倒数加权是否预测正确，再除以总体规模，得到 Horvitz–Thompson 准确率估计。
-- 对每种设计、每档样本量重复模拟 1,000 次。这里固定使用同一估计量，避免把抽样设计和辅助估计的效果混在一起。
+The script converts RMSE from proportions to percentage points for [24 design and sample-size combinations](results.csv). It checks the reduction at 500 labels and recomputes changes in mean squared error (MSE) for [three cost scenarios](cost.csv). The inputs are team simulation summaries. Retraining the model and generating new audit samples require the original pipeline.
 
-## 相同核验量下比较设计
+## Audit design
 
-| n = 500 | RMSE（百分点） | 95% 区间覆盖率 | 经验设计效应 |
+Our team split the UCI Adult dataset into 19,536 training records, 6,512 validation records and a fixed audit population of 6,513. We trained a random forest, hid the audit labels during sample selection and revealed only the sampled labels to the estimator. Full-population labels provided the reference accuracy for scoring the simulations.
+
+1. The five-stratum design groups predictions by confidence. The eight-stratum design uses predicted label and within-label confidence quartile.
+2. Under equal costs, Neyman allocation assigns labels in proportion to stratum size times the standard deviation of the correctness indicator. We estimated that deviation on the validation set.
+3. The Horvitz–Thompson estimator weights each sampled correctness indicator by the inverse of its inclusion probability. Summing these weights for correctly classified records and dividing by 6,513 estimates the population accuracy.
+4. Each design used 1,000 simulations at each sample size. Holding the estimator fixed makes the effect of the sampling design easier to isolate.
+
+## Results at 500 labels
+
+| Design | RMSE (pp) | 95% interval coverage | Design effect |
 | --- | ---: | ---: | ---: |
-| 简单随机 B1 | 1.479 | 94.7% | 1.000 |
-| 五层比例 B2 | 1.352 | 93.5% | 0.835 |
-| 五层奈曼 B3 | 1.118 | 94.9% | 0.571 |
-| 八层比例 RF8_prop | 1.336 | 94.3% | 0.817 |
-| 八层奈曼 RF8_neyman | 1.110 | 94.7% | 0.564 |
-| 固定容量不等概率 B6 | 5.437 | 95.0% | 13.522 |
+| Simple random (B1) | 1.479 | 94.7% | 1.000 |
+| Five strata, proportional (B2) | 1.352 | 93.5% | 0.835 |
+| Five strata, Neyman (B3) | 1.118 | 94.9% | 0.571 |
+| Eight strata, proportional (RF8_prop) | 1.336 | 94.3% | 0.817 |
+| Eight strata, Neyman (RF8_neyman) | 1.110 | 94.7% | 0.564 |
+| Fixed-size unequal probabilities (B6) | 5.437 | 95.0% | 13.522 |
 
-五层奈曼与八层奈曼按未舍入结果相减只差约 0.0073 个百分点，且用了不同随机种子。当前结果足以说明分配方式值得优先比较，尚不足以认定分层越细越好。B6 提高不确定记录的抽中机会，同时也放大了低入样概率记录的权重。这个案例中，覆盖率接近目标值依然可能伴随较大误差。
+Changing the allocation rule within five strata reduced RMSE by about 0.234 percentage points. Moving from five to eight strata under Neyman allocation gained only **0.0073 points** using unrounded values. The runs used different random seeds, so the smaller difference may reflect simulation noise.
 
-## 如果不同记录的核验成本不同
+B6 oversampled uncertain predictions. Some observations with low inclusion probabilities then received large weights. Despite 95% empirical interval coverage, B6 had the highest RMSE. Coverage alone would have missed this loss of precision.
 
-另设 500 个模拟成本单位，对比成本约束分配和同预算的普通奈曼分配。低置信度记录更贵时，经验 MSE 降低 8.81%。高置信度记录更贵时，MSE 反而增加 2.19%。等成本检查中，配额只相差一条，仍出现约 4.59% 的 MSE 差异，说明有限轮模拟也会带来波动。这里的预算单位与核验条数应分开理解。
+## Unequal labeling costs
 
-[复核代码](demo.py) · [24 组实验汇总](results.csv) · [成本情景](cost.csv)
+With a budget of 500 simulated cost units, we compared cost-adjusted allocation against ordinary Neyman allocation under the same spending limit. Sample counts can differ when costs vary.
 
-在本目录运行 `python demo.py` 可从汇总值复算相对误差降幅及成本情景。CSV 中 RMSE 以比例记录，输出乘以 100 转成百分点。脚本不重训模型或重复原始抽样。
+- When low-confidence records cost more, cost adjustment reduced MSE by 8.81%.
+- When high-confidence records cost more, it increased MSE by 2.19%.
+- Under equal costs, the allocations differed by one record but MSE still differed by 4.59%. Finite simulation runs and integer allocation can matter when interpreting small changes.
 
-[返回作品集](../../README.md)
+[Back to projects](../../README.md)

@@ -1,4 +1,4 @@
-"""Compare accuracy HT estimates using the published aggregate tables."""
+"""Compare sampling designs for Horvitz-Thompson estimates of accuracy."""
 import csv
 from pathlib import Path
 
@@ -17,18 +17,19 @@ def main():
     sizes = [100, 250, 500, 1000]
     assert len(scores) == len(results) == len(designs) * len(sizes)
     assert all(int(r["valid"]) == 1000 and 0 <= float(r["coverage"]) <= 1 for r in results)
-    print("Accuracy HT / RMSE (percentage points)")
+    print("RMSE of the accuracy estimate (percentage points) by audit sample size")
     print(f"{'Design':14}" + "".join(f"{size:9d}" for size in sizes))
     for method in designs:
         print(f"{method:14}" + "".join(f"{100*scores[method, n]:9.3f}" for n in sizes))
     gain = 100 * (1 - scores["RF8_neyman", 500] / scores["B1", 500])
     delta = 100 * (scores["B3", 500] - scores["RF8_neyman", 500])
-    print(f"n=500 / SRS to 8 strata: RMSE reduction {gain:.2f}%")
-    print(f"n=500 / 5 to 8 strata: RMSE difference {delta:.4f} pp")
+    print(f"n=500 | Eight strata vs. SRS | relative RMSE reduction {gain:.2f}%")
+    print(f"n=500 | Five strata minus eight | RMSE difference {delta:.4f} pp")
     assert round(gain, 2) == 24.91 and round(delta, 4) == 0.0073
     costs = read("cost.csv")
     assert {r["scenario"] for r in costs} == {"equal", "low_expensive", "high_expensive"}
     for row in costs:
+        assert int(row["budget"]) == 500 and float(row["mse_ref"]) > 0
         improvement = 100 * (1 - float(row["mse"]) / float(row["mse_ref"]))
         print(f"Budget {row['budget']} / {row['scenario']:15} MSE reduction {improvement:+.2f}%")
 
