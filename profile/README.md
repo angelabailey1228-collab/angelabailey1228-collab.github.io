@@ -1,33 +1,25 @@
-# 王贝乐 · 经历与荣誉
+# Angela Bailey
 
-[返回作品集](../README.md) · [PDF 概览](../Beile_Portfolio.pdf)
+Statistics undergraduate at **East China Normal University**. I work on model evaluation, sample design, and financial data products.
 
-## 教育与工具
+[Project index](../README.md) · [Portfolio PDF](../Angela_Bailey.pdf)
 
-华东师范大学统计学本科，2024 年 9 月入学。主修概率论、数理统计、多元统计分析、统计机器学习、随机过程、深度学习和风险理论，修读宏微观经济学、经济统计等课程。英语 IELTS 7.5。
+## Research and collaboration
 
-| 能力 | 具体应用 |
+- **Retrieval-augmented generation.** I led a [research assistant subproject](../projects/rag/README.md) on source attribution, scope mismatches, and conflicting evidence.
+
+Team repository · [LAMP-FT](https://github.com/Wjs0620/think-speak-decision-)
+
+## Tools
+
+| Task | Tools |
 | --- | --- |
-| Python、Pandas、NumPy、R | 时间序列对齐、模拟实验、分类与模型评价 |
-| SPSS、AMOS | 问卷清洗、描述分析与结构方程模型 |
-| Excel、Word、PowerPoint | 财务预测、产品需求文档与研究汇报 |
-| AI 辅助工作流 | 拆分研究任务、定义变量口径、整理文献与训练样例、迭代提示、检查引用与输出 |
-| Premiere Pro、内容运营 | 视频制作、账号运营与活动内容整理 |
+| Data preparation and simulation | Python, pandas, NumPy, R |
+| Survey analysis and structural equation modeling | SPSS, AMOS |
+| Financial scenarios and reporting | Python, Excel |
 
-## 实践与合作
+## Selected team awards
 
-- **科研助理**，参与[多智能体强化学习](../projects/lamp-ft/README.md)的数据和实验工作，开展[链上行为研究设计](../projects/onchain/README.md)。
-- **心理健康领域合作**，担任[研究助手子项目](../projects/rag/README.md)负责人，关注证据引用和模型回答边界。
-
-## 竞赛与校园经历
-
-- 第十五届“挑战杯”上海市大学生创业计划竞赛特等奖，团队项目，负责[商业模式与测算](../projects/business-model/README.md)。
-- 统计建模大赛省级三等奖，团队项目。
-- 全国商业精英挑战赛二等奖，担任队长。
-- 2025 年度优秀团员、华东师范大学学生社团年度优秀会员。
-
-## 内容与舞台
-
-视频号运营累计 920+ 粉丝、6,500+ 点赞，统计截至简历整理时。上海高校街舞联盟 Unipower Vol. 24、25 团员，参加 20 余次集中团训及舞室年末公演、品牌线下活动。
-
-联系方式请以随投递提供的简历为准。
+- Shanghai Challenge Cup business plan competition, Grand Prize. I developed the [financial projections](../projects/business-model/README.md).
+- Statistical modeling competition, provincial third prize.
+- National business competition, second prize as team captain.
