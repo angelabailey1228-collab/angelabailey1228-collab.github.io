@@ -1,9 +1,9 @@
 {
-  "title": "芯片材料产业化",
+  "title": "Working capital under delayed payments",
   "group": "analysis",
   "order": 30,
-  "context": "挑战杯 · 上海市特等奖",
-  "method": "财务建模 · 情景分析",
-  "summary": "拆解代加工与配件销售，比较回款周期对资金缺口的影响。",
+  "context": "Financial modeling",
+  "method": "Cash flow · Scenario analysis",
+  "summary": "In a synthetic case, extending payment terms from one to three months raises the peak cash shortfall by 6,207 units.",
   "demo": "demo.py"
 }
