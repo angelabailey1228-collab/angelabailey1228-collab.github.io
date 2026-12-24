@@ -1,0 +1,9 @@
+{
+  "title": "AI 模型抽样审计",
+  "group": "model",
+  "order": 50,
+  "context": "抽样调查",
+  "method": "HT 估计 · 奈曼分配",
+  "summary": "核验 500 条时，八层奈曼分配较简单随机抽样的 RMSE 低 24.91%。",
+  "demo": "demo.py"
+}
