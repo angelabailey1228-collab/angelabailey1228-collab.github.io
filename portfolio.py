@@ -12,9 +12,9 @@ ROOT = Path(__file__).resolve().parent
 BASE = ROOT / "projects"
 FEATURED = ROOT / "featured.json"
 GROUPS = {
-    "analysis": "商业与数据分析",
-    "model": "机器学习与统计推断",
-    "quant": "量化研究与产品",
+    "analysis": "Data analysis",
+    "model": "Model evaluation",
+    "quant": "Quantitative tools",
 }
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
@@ -31,13 +31,13 @@ def read(file):
 
 def plain(s):
     if not isinstance(s, str) or not s.strip() or any(c in s for c in "\n\r|<>[]"):
-        raise ValueError("字段请使用单行纯文本，不含竖线、尖括号或方括号。")
+        raise ValueError("Use one line without pipes or angle or square brackets.")
     return s.strip()
 
 
 def valid_id(s):
     if not SLUG.fullmatch(s) or re.fullmatch(r"con|nul|prn|aux|com\d|lpt\d", s):
-        raise ValueError("项目代号请使用小写字母、数字和单个连接符，例如 credit-risk。")
+        raise ValueError("Use lowercase words or digits separated by hyphens, e.g. credit-risk.")
     return s
 
 
@@ -45,54 +45,76 @@ def collect():
     records = {}
     for meta in sorted(BASE.glob("*/project.json")):
         slug = valid_id(meta.parent.name)
+        if slug == TEAM["slug"]:
+            raise ValueError("Duplicate external repository identifier")
         folder = meta.parent
         if folder.resolve().parent != BASE or not (folder / "README.md").is_file():
-            raise ValueError(f"{slug} 目录异常或缺少 README.md")
+            raise ValueError(f"{slug} has an invalid folder or missing README.md")
         item = read(meta)
         for k in ["title", "context", "method", "summary"]:
             item[k] = plain(item[k])
         if item["group"] not in GROUPS or not isinstance(item.get("order", 500), int):
-            raise ValueError(f"{slug} 分类或顺序无效")
+            raise ValueError(f"{slug} has an invalid group or order")
         demo = item.get("demo")
         if demo and (not re.fullmatch(r"[a-zA-Z0-9_-]+\.py", demo)
                      or not (folder / demo).is_file() or (folder / demo).resolve().parent != folder):
-            raise ValueError(f"{slug} 示例路径不合法")
+            raise ValueError(f"{slug} has an invalid script path")
         records[slug] = item
     return dict(sorted(records.items(), key=lambda pair: pair[1].get("order", 500)))
 
 
+SITE = "https://angelabailey1228-collab.github.io/"
+TEAM = {"slug": "lamp-ft", "title": "LAMP-FT", "url": "https://github.com/Wjs0620/think-speak-decision-"}
+
+
 def render(items, pins):
     if len(pins) != 4 or len(set(pins)) != 4:
-        raise ValueError("首页需要四个不同的精选项目。")
+        raise ValueError("Select four distinct figures.")
     images = []
     for slug in pins:
         if slug not in items or not (BASE / slug / "cover.png").is_file():
-            raise ValueError(f"请先为 {slug} 准备项目说明和 cover.png。")
+            raise ValueError(f"Missing project or cover.png for {slug}")
         p = items[slug]
         images.append(f"[![{p['title']} · {p['summary']}](projects/{slug}/cover.png)](projects/{slug}/README.md)")
     sections = [
-        "![王贝乐 · 华东师范大学统计学 · 数据分析、量化研究与 AI 产品](assets/masthead.png)",
-        "**[在线作品集](https://angelabailey1228-collab.github.io/)　 /　 [作品集 PDF](Beile_Portfolio.pdf)　 /　 [经历与荣誉](profile/README.md)　 /　 [体验 QuantLens](https://angelabailey1228-collab.github.io/projects/quantlens/QuantLens_Demo.html)　 /　 [产品需求文档](projects/quantlens/QuantLens_Demo_PRD.docx)**",
-        "我在华东师范大学读统计学。我关心怎样用有限的标注预算评估模型，以及怎样把复杂的量化结果讲给业务团队听。",
-        "## 成果速览",
-        "| " + " | ".join(images[:2]) + " |\n| :---: | :---: |\n| " + " | ".join(images[2:]) + " |",
-        "点击图表可查看实验设计、数据口径与复核代码。",
-        f"## 项目索引 · {len(items)} 项",
+        "# Angela Bailey",
+        "Statistics · East China Normal University",
+        f"[Website]({SITE}) · [Profile](profile/README.md) · [Research notes (PDF)](Angela_Bailey.pdf) · "
+        f"[QuantLens demo]({SITE}projects/quantlens/QuantLens_Demo.html)",
+        "## Run a check",
+        "How much does stratification help with a budget of 500 labels? "
+        "Recompute the reduction in accuracy RMSE from the [simulation results](projects/sampling-audit/results.csv). "
+        "All scripts use the Python 3.10+ standard library.",
+        "```bash\npython portfolio.py run sampling-audit\npython -m unittest -q\n```",
+        "## Project index",
     ]
     for group, label in GROUPS.items():
-        rows = ["| 项目 | 方法 | 关键问题或发现 |", "| --- | --- | --- |"]
+        rows = ["| Project | Finding | Files |", "| --- | --- | --- |"]
         for slug, p in items.items():
-            if p["group"] == group:
-                rows.append(f"| **[{p['title']}](projects/{slug}/README.md)**<br>{p['context']} | {p['method']} | {p['summary']} |")
+            if p["group"] != group:
+                continue
+            path = "projects/" + slug
+            links = []
+            if p.get("demo"):
+                links.append(f"[Python]({path}/{p['demo']})")
+            if (BASE / slug / "results.csv").is_file():
+                links.append(f"[CSV]({path}/results.csv)")
+            if slug == "quantlens":
+                links += [f"[Demo]({SITE}{path}/QuantLens_Demo.html)", f"[PRD]({path}/QuantLens_Demo_PRD.docx)"]
+            rows.append(f"| **[{p['title']}]({path}/README.md)**<br>{p['method']} | {p['summary']} | {' · '.join(links)} |")
         if len(rows) > 2:
             sections += ["### " + label, "\n".join(rows)]
-    demos = sum(bool(p.get("demo")) for p in items.values())
     sections += [
-        "## 数据与复核",
-        "课程项目提供团队实验的汇总值与复核脚本。研究、竞赛和量化产品中的独立示例使用模拟数据，原始问卷、患者记录、交易策略和合作方内部资料不在仓库中。",
-        f"在仓库根目录运行下列命令可依次查看 {demos} 个已登记示例。当前版本使用 Python 3.10 或更高版本的标准库。",
-        "```bash\npython portfolio.py run\n```",
-        "[查看维护说明](MAINTAIN.md)",
+        f"**Team repository** · [{TEAM['title']}]({TEAM['url']})",
+        "## Selected results",
+        "| " + " | ".join(images[:2]) + " |\n| :---: | :---: |\n| " + " | ".join(images[2:]) + " |",
+        "## Reproducibility",
+        "Scripts with CSV files recompute selected metrics from published aggregates. "
+        "The other examples use synthetic inputs to illustrate a method. "
+        "Each project documents its scope, data sources and limitations.",
+        "```bash\npython portfolio.py run     # Run all registered scripts\n"
+        "python portfolio.py check   # Check local links and generated files\n```",
+        "[Build the site and add a project](MAINTAIN.md)",
     ]
     return "\n\n".join(sections) + "\n"
 
@@ -107,56 +129,61 @@ def validate(markdown):
                 continue
             target = (page.parent / unquote(link.split("#")[0])).resolve()
             if not target.is_relative_to(ROOT) or (target != ROOT / "README.md" and not target.is_file()) or ".git" in target.parts:
-                raise ValueError(f"{page.name} 无效链接 {link}")
+                raise ValueError(f"{page.name} has a broken link to {link}")
             count += 1
     return count
 
 
 def build(check=False, new_pins=None):
     items = collect()
-    page = render(items, new_pins if new_pins is not None else read(FEATURED))
+    pins = new_pins if new_pins is not None else read(FEATURED)
+    page = render(items, pins)
     count = validate(page)
-    build_site(ROOT, items, new_pins if new_pins is not None else read(FEATURED), check)
+    build_site(ROOT, items, pins, check, team=TEAM)
     home = ROOT / "README.md"
     if check:
         if home.read_text(encoding="utf-8-sig") != page:
-            raise ValueError("首页尚未更新，请运行 python portfolio.py build")
+            raise ValueError("Stale README. Run python portfolio.py build.")
     else:
         if new_pins is not None:
             as_json(FEATURED, new_pins)
         updated = home.with_suffix(".md.tmp")
         updated.write_bytes(page.encode("utf-8"))
         updated.replace(home)
-    print(f"{len(items)} 个项目，{count} 个本地链接有效，网站与仓库首页已同步。")
+    print(f"{len(items)} local projects, {count} valid local links. Site and README in sync.")
 
 
 def new_project():
-    print("在本地新建目录，同步更新网站和仓库首页。取消请按 Ctrl+C。")
-    slug = valid_id(input("英文代号，如 credit-risk > ").strip())
+    print("Create a local project and rebuild both indexes. Press Ctrl+C to cancel.")
+    slug = valid_id(input("Folder name, e.g. credit-risk > ").strip())
+    if slug == TEAM["slug"]:
+        raise ValueError("This identifier belongs to an external repository.")
     dest = BASE / slug
     if dest.exists():
-        raise ValueError("该目录已存在，请使用不同代号。")
-    group_id = input("方向  1 商业与数据分析  2 机器学习与统计推断  3 量化研究与产品 > ").strip()
+        raise ValueError("This folder already exists.")
+    group_id = input("Group  1 Data analysis  2 Model evaluation  3 Quantitative tools > ").strip()
     if group_id not in ("1", "2", "3"):
-        raise ValueError("请填入 1、2 或 3。")
+        raise ValueError("Choose 1, 2 or 3.")
     p = dict(group=list(GROUPS)[int(group_id)-1], order=10+max([r.get("order", 500) for r in collect().values()] or [0]))
-    for field, label in [("title", "项目名称"), ("context", "角色或课程"), ("method", "核心方法"), ("summary", "一句话发现或问题")]:
+    for field, label in [("title", "Title"), ("context", "Role or scope"), ("method", "Methods"), ("summary", "One finding or question")]:
         p[field] = plain(input(label + " > "))
     draft = (f"# {p['title']}\n\n**{p['context']}** · {p['method']}\n\n{p['summary']}\n\n"
-             "<!-- 请补充研究问题、个人分工、可复核结果与局限。只在此处链接获准公开的材料。 -->\n\n"
-             "[返回作品集](../../README.md)\n")
+             "<!-- Document the question, role, evidence, reproducible steps and limitations. Link only public material. -->\n\n"
+             "[Back to projects](../../README.md)\n")
     dest.mkdir()
     (dest / "README.md").write_bytes(draft.encode("utf-8"))
     as_json(dest / "project.json", p)
     build()
-    print(f"已登记 projects/{slug}，请在项目 README.md 补充细节。")
+    print(f"Created projects/{slug}. Complete its README.md before publishing.")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
-    for cmd in ("build", "check", "new", "run"):
+    for cmd in ("build", "check", "new"):
         commands.add_parser(cmd)
+    run = commands.add_parser("run", help="Run all examples or a single project")
+    run.add_argument("slug", nargs="?", type=valid_id)
     feature = commands.add_parser("feature")
     feature.add_argument("slug", type=valid_id)
     feature.add_argument("slot", type=int, choices=range(1, 5))
@@ -171,7 +198,12 @@ def main():
         pins[pos] = args.slug
         build(new_pins=pins)
     elif args.action == "run":
-        for slug, p in collect().items():
+        items = collect()
+        if args.slug:
+            if not items.get(args.slug, {}).get("demo"):
+                raise ValueError(f"No runnable example for {args.slug}")
+            items = {args.slug: items[args.slug]}
+        for slug, p in items.items():
             if p.get("demo"):
                 print(f"\n--- {p['title']} ---", flush=True)
                 subprocess.run([sys.executable, "-B", "-X", "utf8", p["demo"]], cwd=BASE / slug, check=True)
@@ -183,4 +215,4 @@ if __name__ == "__main__":
     try:
         main()
     except (OSError, ValueError, KeyError) as error:
-        sys.exit(f"未完成。{error}")
+        sys.exit(f"Error: {error}")
