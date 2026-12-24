@@ -1,9 +1,0 @@
-{
-  "title": "链上行为与事件验证",
-  "group": "quant",
-  "order": 100,
-  "context": "研究设计",
-  "method": "时间留出 · 分组评价",
-  "summary": "用按事件等权的对照，识别热门事件对命中率的影响。",
-  "demo": "demo.py"
-}
