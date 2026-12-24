@@ -1,0 +1,9 @@
+{
+  "title": "芯片材料产业化",
+  "group": "analysis",
+  "order": 30,
+  "context": "挑战杯 · 上海市特等奖",
+  "method": "财务建模 · 情景分析",
+  "summary": "拆解代加工与配件销售，比较回款周期对资金缺口的影响。",
+  "demo": "demo.py"
+}
