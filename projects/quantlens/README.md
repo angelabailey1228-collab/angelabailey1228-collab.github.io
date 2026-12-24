@@ -1,27 +1,45 @@
-# QuantLens · 量化组合分析台
+# QuantLens
 
-[作品集首页](../../README.md) · [五页案例](QuantLens_Case.pdf) · [产品需求文档](QuantLens_Demo_PRD.docx) · [单页周报](QuantLens_Weekly.pdf) · [在线体验](https://angelabailey1228-collab.github.io/projects/quantlens/QuantLens_Demo.html) · [下载网页文件](QuantLens_Demo.html)
+[Open the demo](https://angelabailey1228-collab.github.io/projects/quantlens/QuantLens_Demo.html) · [Case study](QuantLens_Case.pdf) · [Sample report](QuantLens_Weekly.pdf) · [Product requirements](QuantLens_Demo_PRD.docx)
 
-为了向非技术读者解释组合风险，我把“提高宽基比例后，同样的冲击会多亏多少钱”做成独立原型。全部数据、权重与假设均为模拟示例，不对应合作项目的账户、仓位或策略。
+How much does a higher index weight add to a portfolio's loss? QuantLens lets you change one assumption at a time, inspect the arithmetic and export a one-page review. All observations are synthetic.
 
-## 一分钟演示
+## Reproduce the comparison
 
-1. 打开在线原型，或下载 HTML 后在浏览器打开。首页选择“试算 20%”，在压力测试页标记已复核。
-2. 在“组合实验室”选择“设为 50%”，再查看压力测试。注意复核状态随配置改变而失效。
-3. 打开“周报”，切换专业版和业务版，核对周内表现与单期假设损失。可直接导出单页 PDF。
+Open [QuantLens_Demo.html](QuantLens_Demo.html) in a browser. No installation, data files or network connection required. From **Overview**, run **Test 20%**, then return and run **Test 50%**. Both use CNY 1,000,000, a 20% market decline and 50 bp of additional cost.
 
-| 假设市场下跌 20%，额外成本 50 bp | 宽基 20% | 宽基 50% |
-| --- | ---: | ---: |
-| 模拟本金 | 100 万元 | 100 万元 |
-| 单期模拟损失 | 126,600 元 | 156,000 元 |
-| 情景等级 | 关注 | 警戒 |
+| Index weight | Assumed sensitivity | Scenario P&L | P&L in CNY | Status |
+| ---: | ---: | ---: | ---: | --- |
+| 20% | 0.608 | −12.66% | −126,600 | Watch |
+| 50% | 0.755 | −15.60% | −156,000 | Alert |
 
-固定冲击后，两种配置差 **29,400 元**。历史对照表以宽基 0% 为基准，情景差额以默认 20% 为对照，两者分别服务于组合研究和业务解释。情景估计不计入周收益，亦不构成预测或投资建议。
+The increase in sensitivity is 0.147. Multiplying by the 20% decline gives **2.94 percentage points of additional loss**, or **CNY 29,400**. The extra cost cancels out in this comparison.
 
-## 可复核的产品设计
+## Inspect the calculations
 
-- 归因页下载模拟日度 CSV，使用前日净值将各单元的日收益贡献和成本逐日累加，应与区间净收益率一致。
-- 比较三因子暴露和收益贡献。前者描述统计敏感度，后者才可以加总。
-- 修改冲击、成本或权重，确认旧复核标记失效。只切换表达方式时，计算结果和有效的复核状态应保持不变。
+- **Allocation** compares the selected weight with a 0% index baseline. The three remaining sleeves split the balance 5:3:2. The historical sample resets weights daily.
+- **Attribution** exports daily returns, weights, fees, NAV and five contributions. Each contribution includes the previous day's NAV. Summing all five columns across all days recovers the window's net return.
+- **Stress** uses fixed sensitivities and a one-time cost. Its comparison baseline is 20%. Changing the weight, shock or cost clears the review flag.
+- **Weekly** covers the last five simulated days, regardless of the historical window. Scenario P&L stays separate from weekly performance.
 
-本页是求职展示原型，不代表原合作项目已交付或已部署该产品。
+### Check the CSV with Python
+
+Save the daily export as `QuantLens_Daily.csv` and run this snippet in the same directory. It uses only the standard library.
+
+```python
+import csv
+from math import fsum, isclose
+
+with open("QuantLens_Daily.csv", encoding="utf-8-sig", newline="") as f:
+    rows = list(csv.DictReader(f))
+
+fields = [name for name in rows[0] if name.startswith("contribution_")]
+assert len(fields) == 5
+total = fsum(float(row[key]) for row in rows for key in fields)
+assert isclose(total, float(rows[-1]["nav"]) - 1, abs_tol=1e-9)
+print(f"{len(rows)} days, net return {total:+.2%}")
+```
+
+With **Full** and **20%** selected, the expected result is `264 days, net return +14.73%`.
+
+The built-in sample, sensitivities and alert thresholds are illustrative. The prototype reads no accounts, submits no orders and stores no approvals.

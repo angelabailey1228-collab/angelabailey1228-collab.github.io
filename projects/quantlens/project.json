@@ -1,8 +1,8 @@
 {
-  "title": "QuantLens 组合分析台",
+  "title": "QuantLens",
   "group": "quant",
   "order": 80,
-  "context": "独立模拟原型",
-  "method": "压力测试 · 产品设计",
-  "summary": "用交互原型、PRD 和单页周报向业务方解释配置变化。"
+  "context": "Interactive prototype",
+  "method": "Stress testing · Return attribution",
+  "summary": "Trace a CNY 29,400 increase in simulated losses to a change in index weight. Inspect daily contributions and export a weekly review."
 }
