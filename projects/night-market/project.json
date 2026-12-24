@@ -1,0 +1,9 @@
+{
+  "title": "上海精品夜市",
+  "group": "analysis",
+  "order": 20,
+  "context": "市场调研负责人",
+  "method": "分层调查 · 结构方程",
+  "summary": "从 684 份问卷筛出 365 名到访者，用 2,137 条评论核对体验。",
+  "demo": "demo.py"
+}
