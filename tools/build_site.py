@@ -21,21 +21,21 @@ def _link(root, folder, href, image):
     """Resolve links relative to their source README. Allow only HTTPS and local files."""
     href = href.strip()
     if not href or "\\" in href or any(ord(c) < 32 for c in href):
-        raise ValueError("无效的 Markdown 链接")
+        raise ValueError("Invalid Markdown link")
     url = urlsplit(href)
     if url.scheme or url.netloc:
         if not (url.scheme == "https" and url.hostname and not image and not url.username):
-            raise ValueError(f"仅支持 HTTPS 外部链接和仓库内图片：{href}")
+            raise ValueError(f"Only HTTPS links and local images are supported. Check {href}")
         return href, ' target="_blank" rel="noopener noreferrer"'
     if href.startswith("#"):
         return href, ""
 
     dest = (folder / unquote(url.path)).resolve()
     if not dest.is_relative_to(root):
-        raise ValueError(f"链接不在作品集内：{href}")
+        raise ValueError(f"Path leaves the repository in {href}")
     rel = dest.relative_to(root)
     if any(part.startswith(".") for part in rel.parts):
-        raise ValueError(f"不能链接隐藏路径：{href}")
+        raise ValueError(f"Hidden path in {href}")
     path = rel.as_posix()
     if not image:
         if path == "README.md":
@@ -45,9 +45,9 @@ def _link(root, folder, href, image):
         if re.fullmatch(r"projects/[a-z0-9-]+/README\.md", path):
             return "#project/" + rel.parts[1], ""
     if not dest.is_file():
-        raise ValueError(f"文件不存在：{path}")
+        raise ValueError(f"Missing file {path}")
     if image and dest.suffix.lower() not in (".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"):
-        raise ValueError(f"图片格式无效：{path}")
+        raise ValueError(f"Invalid image format for {path}")
     extra = ' target="_blank" rel="noopener noreferrer"' if dest.suffix.lower() in (".pdf", ".html") else ""
     return quote(path) + ("#" + quote(url.fragment) if url.fragment else ""), extra
 
@@ -75,9 +75,9 @@ def _inline(root, folder, text):
 def _table(lines, inline):
     rows = [[cell.strip() for cell in line[1:-1].split("|")] for line in lines]
     if len(rows) < 2 or not all(re.fullmatch(r":?-+:?", cell) for cell in rows[1]):
-        raise ValueError(f"表格缺少分隔行：{lines[0]}")
+        raise ValueError(f"Missing table separator for {lines[0]}")
     if any(len(r) != len(rows[1]) for r in rows):
-        raise ValueError(f"表格列数不一致：{lines[0]}")
+        raise ValueError(f"Inconsistent cell count in {lines[0]}")
 
     def row(cells, tag):
         result = []
@@ -97,7 +97,7 @@ def _table(lines, inline):
 def _render(root, page):
     """Render the limited, escaped Markdown used by project and profile pages."""
     if not page.resolve().is_relative_to(root) or not page.is_file():
-        raise ValueError(f"无法读取项目页：{page.name}")
+        raise ValueError(f"Cannot read {page.name}")
     raw = page.read_text(encoding="utf-8-sig")
     lines = re.sub(r"<!--.*?-->", "", raw, flags=re.S).splitlines()
     blocks, i = [], 0
@@ -115,7 +115,7 @@ def _render(root, page):
             while i < len(lines) and lines[i].strip() != "\x60\x60\x60":
                 i += 1
             if i == len(lines):
-                raise ValueError(f"未闭合的代码块：{page}")
+                raise ValueError(f"Unclosed code fence in {page}")
             blocks.append("<pre><code>" + escape("\n".join(lines[begin:i])) + "</code></pre>")
             i += 1
         elif heading := HEADING.match(line):
@@ -144,28 +144,30 @@ def _render(root, page):
     return "\n".join(blocks)
 
 
-def build_site(root: Path, items: dict, pins: list, check=False):
+def build_site(root: Path, items: dict, pins: list, check=False, *, team=None):
     """Refresh index.html or verify the existing file without writing in check mode."""
     root = Path(root).resolve()
     template = (root / "tools/template.html").read_text(encoding="utf-8-sig")
     if template.count(TOKEN) != 1:
-        raise ValueError("网站模板需要且只能包含一个 " + TOKEN)
+        raise ValueError("Expected exactly one " + TOKEN)
     entries = []
     for slug, item in items.items():
         if not SLUG.fullmatch(slug):
-            raise ValueError("无效的项目代号")
+            raise ValueError("Invalid project ID")
         folder = root / "projects" / slug
         cover = folder / "cover.png"
         entries.append({
             **item,
             "slug": slug,
+            "csv": (folder / "results.csv").is_file(),
             "html": _render(root, folder / "README.md"),
             "cover": cover.relative_to(root).as_posix() if cover.is_file() else None,
         })
     if len(pins) != 4 or len(set(pins)) != 4 or not set(pins).issubset(
             entry["slug"] for entry in entries if entry["cover"]):
-        raise ValueError("请选择四个不同且含有封面图的项目")
+        raise ValueError("Select four different projects with a cover image.")
     data = {"items": entries, "pins": pins, "profile": _render(root, root / "profile/README.md")}
+    data["team"] = team
     audit = root / "projects/sampling-audit/results.csv"
     if audit.is_file():
         with audit.open(encoding="utf-8-sig", newline="") as f:
@@ -178,7 +180,7 @@ def build_site(root: Path, items: dict, pins: list, check=False):
     target = root / "index.html"
     if check:
         if not target.is_file() or target.read_text(encoding="utf-8-sig") != result:
-            raise ValueError("网站尚未更新，请运行 python portfolio.py build")
+            raise ValueError("Stale HTML. Run python portfolio.py build.")
     else:
         temp = target.with_suffix(".html.tmp")
         temp.write_bytes(result.encode("utf-8"))
