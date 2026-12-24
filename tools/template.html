@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="王贝乐，华东师范大学统计学本科。数据分析、量化研究与 AI 产品项目，含项目结果、复核代码和 QuantLens 交互原型。">
+<meta property="og:title" content="王贝乐 · 统计学与数据产品作品集">
+<meta property="og:description" content="从 853 万笔充电订单到有限标注预算下的模型评估。浏览项目方法、结果与交互演示。">
+<meta property="og:image" content="https://angelabailey1228-collab.github.io/assets/masthead.png">
+<meta name="theme-color" content="#f6f7f4"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data: file:; base-uri 'none'; form-action 'none';">
+<title>王贝乐 · 数据分析与量化研究</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%230c3239'/%3E%3Cpath d='M6 11L14 29L20 18L26 29L34 11' stroke='%238cf5ce' stroke-width='4' fill='none'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f6f7f4;--ink:#0f2b36;--sub:#526569;--teal:#006b5d;--line:#d6dfdc;--navy:#0b2b38;--mint:#7debca;--mono:Consolas,"SFMono-Regular",monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Inter",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Arial,sans-serif;-webkit-font-smoothing:antialiased}a{color:inherit;text-decoration:none}a,button,input{ -webkit-tap-highlight-color:transparent}button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #d88624;outline-offset:4px}svg{display:block}h1,h2,h3,p,figure{margin:0}h1,h2,h3{line-height:1.3}b,strong,h1,h2,h3{font-weight:680}[hidden]{display:none!important}.wrap{width:min(1150px,90%);margin:auto}
+header{border-bottom:1px solid var(--line)}nav,.row,.brand,.links,.actions,.button,.toolbar,.filters,.search,.foot,.chart-top,.chart-tools{display:flex;align-items:center}nav,.row,.toolbar,.foot,.chart-top,.chart-tools{justify-content:space-between}
+nav{min-height:77px;gap:20px}.brand{gap:11px;font-size:17px;font-weight:760;letter-spacing:.035em}.links{gap:32px;font-size:14px;font-weight:550}.links a,.out,.more{display:inline-flex;align-items:center;gap:5px}.links a:hover,.more:hover,.foot a:hover{color:var(--teal);text-decoration:underline;text-underline-offset:5px}.navpdf{border:1px solid #bccbc8;padding:7px 14px;border-radius:7px}.hero{display:grid;grid-template-columns:.94fr 1.06fr;gap:6%;align-items:center;padding:61px 0 58px}
+.kicker,.knum,.card-tag,.small,.counter{font-family:var(--mono);letter-spacing:.07em}.kicker{font-size:13px;color:var(--teal);font-weight:650;display:flex;align-items:center;gap:10px}.kicker:before{content:"";width:23px;height:2px;background:currentColor}.hello h1{font-size:clamp(48px,5.5vw,74px);letter-spacing:-.055em;margin:18px 0 11px}.hello h1 span{font-size:.405em;font-weight:450;letter-spacing:-.03em;margin-left:17px;color:var(--sub);white-space:nowrap}.line2{font-size:clamp(18px,1.68vw,23px);font-weight:620;letter-spacing:.012em}.hello p{max-width:28em;color:var(--sub);line-height:1.9;margin:21px 0 29px;font-size:16px}.actions{gap:12px;flex-wrap:wrap}.button{display:inline-flex;background:var(--navy);color:white;font-weight:590;gap:12px;border-radius:8px;padding:12px 20px;line-height:1.5;font-size:15px;border:1px solid var(--navy);justify-content:center}.button:hover{background:var(--teal);border-color:var(--teal)}.ghost{background:transparent;color:var(--ink);border-color:#bfceca}.ghost:hover{color:var(--teal);background:#edf4f0}
+.chart{padding:25px 29px 20px;border-radius:18px;color:white;background:var(--navy);box-shadow:0 15px 36px #113a4610;min-width:0;position:relative;overflow:hidden}.chart:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 100% 0,#17675e55,transparent 55%);pointer-events:none}.chart>*{position:relative}.chart-top{font-size:13px;color:#bbd7d7;gap:8px}.chart-top a{color:var(--mint);display:inline-flex;align-items:center;gap:5px}.chart-top a:hover{text-decoration:underline}.knum{font-size:12px;color:var(--mint);margin-right:9px}.chart h2{margin-top:14px;font-size:clamp(19px,1.55vw,24px);font-weight:600}.chart h2 strong{font-size:1.33em;letter-spacing:-.03em;color:var(--mint);font-variant-numeric:tabular-nums;white-space:nowrap}.legend{display:flex;flex-wrap:wrap;gap:15px;color:#c4dcdd;font-size:12px;margin-top:10px}.legend span{display:flex;align-items:center;gap:6px}.legend i{width:9px;height:9px;border-radius:100%;background:#ffc783}.legend span+span i{background:var(--mint)}.plot{width:100%;margin-top:4px;overflow:visible}.chart-tools{border-top:1px solid #bce1dc33;padding-top:13px;font-size:13px;gap:7px;color:#c4dcdd}.chart-tools div{display:flex;gap:6px}.chart-tools button{padding:5px 12px;font:14px/1.4 var(--mono);border-radius:6px;border:1px solid #8dc0bc45;color:#def2ee}.chart-tools button:hover{border-color:var(--mint)}.chart-tools button[aria-pressed=true]{background:var(--mint);color:#062d35;font-weight:bold}
+#work{border-top:1px solid var(--line);padding:40px 0 62px;scroll-margin:16px}.row h2{font-size:31px;letter-spacing:-.04em}.counter{font-size:15px;vertical-align:super;color:var(--teal);margin-left:9px}.small{font-size:12px;color:var(--sub)}.toolbar{margin:20px 0 24px;gap:12px}.filters{gap:6px;flex-wrap:wrap}.filters button{padding:7px 15px;border-radius:50px;font-size:14px;font-weight:550;border:1px solid transparent;color:var(--sub)}.filters button:hover{background:#e5ece9}.filters [aria-pressed=true],.filters [aria-pressed=true]:hover{color:white;background:var(--ink)}.search{background:white;border:1px solid var(--line);padding:7px 12px;border-radius:8px;min-width:0;color:var(--sub);gap:8px}.search input{border:0;padding:0;line-height:1.75;font-size:14px;background:transparent;width:160px;min-width:0}.search input:focus{outline:0}.search:focus-within{border-color:var(--teal)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}.card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:15px;background:#fff;overflow:hidden;transition:transform .2s,border-color .2s,box-shadow .2s}.card:hover{transform:translateY(-3px);border-color:#8bb9ad;box-shadow:0 10px 27px #173d4310}.card .info{padding:23px 26px 20px;flex:1;display:flex;flex-direction:column}.card h3{font-size:22px;letter-spacing:-.02em}.card .row{gap:14px}.card .row svg{flex:none}.card .meta{margin:0 0 12px;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--teal)}.tag{display:inline-block;width:7px;height:7px;background:var(--teal);border-radius:2px}.card-tag{color:#627579;font-size:12px}.card p{font-size:15px;line-height:1.75;margin:10px 0 15px;color:var(--sub)}.method{margin-top:auto;font-size:13px;color:var(--teal);font-weight:550}.visual{display:block;background:#f7fafb;width:100%;border-top:1px solid #e5ebe9;margin-top:auto;height:auto}.tile-metric{display:flex;align-items:center;justify-content:space-between;padding:21px 26px;gap:14px;min-height:114px;background:#e8f4f0;font-size:14px;color:#0b6057}.tile-metric strong{font-family:var(--mono);font-size:clamp(22px,2.6vw,34px);letter-spacing:-.03em;line-height:1.2}.tile-metric span{max-width:48%;text-align:right}.tone1{color:#345580;background:#eef2fc}.tone2{color:#825232;background:#fcf3e8}.tone3{background:#103643;color:var(--mint)}.empty{padding:42px;text-align:center;border:1px dashed var(--line);border-radius:12px}.empty button{color:var(--teal);text-decoration:underline}
+.detail{width:min(880px,100%);margin:auto;padding:40px 0 70px}.back{display:inline-flex;align-items:center;gap:7px;color:var(--teal);font-size:15px;font-weight:570}.back:hover{text-decoration:underline}.detail article{margin:25px 0 30px;border:1px solid var(--line);padding:clamp(18px,4vw,50px);background:white;border-radius:16px;overflow-wrap:anywhere}.detail h1{font-size:clamp(25px,3.1vw,36px);line-height:1.4;letter-spacing:-.025em}.detail h2{font-size:23px;margin:36px 0 15px;border-top:1px solid var(--line);padding-top:27px}.detail p,.detail ul,.detail ol{margin:1em 0;line-height:1.95;color:#304750}.detail p:last-child{margin-bottom:0}.detail ul,.detail ol{padding-left:1.35em}.detail li+li{margin-top:.5em}.detail article a{color:var(--teal);text-decoration:underline;text-underline-offset:4px}.detail figure{margin:25px 0}.detail img{width:100%;max-width:645px;display:block;margin:auto;height:auto}.detail strong{color:var(--ink)}.table-wrap{overflow:auto;margin:20px 0;border:1px solid var(--line);border-radius:9px}table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.7;font-variant-numeric:tabular-nums}th,td{padding:11px 13px;min-width:78px;vertical-align:top}th{background:#edf5f2;color:#1c524e;white-space:nowrap}td{border-top:1px solid #e1e9e6}tr:nth-child(even){background:#f8faf9}code,pre{font:14px/1.7 var(--mono)}code{border-radius:5px;padding:3px 5px;background:#ebf2ef}pre{padding:15px;background:var(--navy);border-radius:9px;overflow-x:auto}pre code{background:transparent;color:#c0f5e7;padding:0}.detail-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}.detail-head a:last-child{font-size:14px}.foot{border-top:1px solid var(--line);padding:25px 0 40px;gap:14px;font-size:13px;color:var(--sub);flex-wrap:wrap}.foot a{font-weight:600;color:var(--teal)}
+@media(max-width:970px){.hero{gap:4%;padding:44px 0}.chart{padding:21px 20px}.hello h1 span{display:block;margin:8px 0 14px}.hello .button{font-size:14px;padding:11px 14px}.hello p{margin:16px 0 21px}.links{gap:21px}.toolbar{flex-wrap:wrap}.filters button{padding:6px 10px}}
+@media(max-width:800px){.hero{grid-template-columns:1fr;gap:33px}.hello h1 span{display:inline-block;margin:0 0 0 15px}.hello p{max-width:37em}.chart{padding:23px 27px}nav{min-height:68px}.links{gap:17px}.links .git{display:none}.grid{gap:14px}.card .info{padding:20px}.search{flex:1;min-width:164px}.search input{width:100%}.chart h2{font-size:23px}.tile-metric{padding:15px 20px}}
+@media(max-width:640px){.wrap{width:91%}.links{gap:14px;font-size:13px}.links a:first-child{display:none}.navpdf{padding:5px 7px}.navpdf svg{display:none}.brand{font-size:14px;gap:7px}.brand svg{width:31px}.hero{padding:34px 0 32px;gap:28px}.hello h1{font-size:48px;margin:12px 0}.hello h1 span{font-size:21px}.hello p{font-size:15px}.line2{font-size:18px}.hello .actions{gap:8px}.hello .button{font-size:14px;padding:10px 13px;gap:7px}.chart{padding:17px 16px 15px}.chart h2{font-size:18px}.chart-top,.chart-tools{font-size:12px}.chart-tools button{font-size:13px;padding:5px 8px}.chart-tools div{gap:4px}.legend{font-size:11.5px;gap:12px}.plot{margin:9px 0}.row h2{font-size:26px}#work{padding:30px 0}.grid{grid-template-columns:1fr;gap:18px}.filters{gap:3px}.filters button{font-size:13px;padding:6px 9px}.toolbar{margin:15px 0 17px}.search{flex-basis:100%}.search input{font-size:16px}.detail{padding:26px 0}.detail article{margin:18px 0}.detail p,.detail li{font-size:15px}.detail h2{font-size:20px}.card h3{font-size:21px}.tile-metric strong{font-size:27px}.tile-metric{min-height:90px}.foot{font-size:12px}}
+@media(max-width:370px){.hello .button{font-size:13px;padding:10px}.chart h2{font-size:16px}.knum{display:none}.card h3{font-size:19px}.links{gap:9px}.brand{font-size:13px}.small{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true"><symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol><symbol id="down" viewBox="0 0 24 24"><path d="M12 3v16m-7-7 7 7 7-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol></svg>
+<header><nav class="wrap" aria-label="主要导航">
+<a class="brand" href="#home" aria-label="王贝乐，首页"><svg aria-hidden="true" width="36" height="36" viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#0c3239"/><path d="M6.5 11 14 29 20 18 26 29 33.5 11" stroke="#8cf5ce" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="10.4" r="2.3" fill="#ffca80"/></svg>BEILE WANG</a>
+<div class="links"><a href="#work">项目</a><a href="#profile">个人经历</a><a class="git" href="https://github.com/angelabailey1228-collab/angelabailey1228-collab.github.io" target="_blank" rel="noopener">GitHub <svg width="14" height="14"><use href="#out"/></svg></a><a class="navpdf" href="Beile_Portfolio.pdf" target="_blank" rel="noopener">作品集 PDF <svg width="14" height="14"><use href="#out"/></svg></a></div>
+</nav></header>
+<main class="wrap">
+<div id="overview">
+<section class="hero" aria-labelledby="who">
+<div class="hello">
+<div class="kicker">华东师范大学　/　统计学本科</div>
+<h1 id="who">王贝乐<span>Beile Wang</span></h1>
+<div class="line2">数据分析　·　量化研究　·　AI 产品</div>
+<p>我研究怎样用有限的标注预算评估模型，也把组合风险做成可交互的工具，让业务团队能比较不同配置下的损失。</p>
+<div class="actions"><a class="button" href="#work">浏览项目 <svg width="17" height="17"><use href="#down"/></svg></a><a class="button ghost" href="projects/quantlens/QuantLens_Demo.html" target="_blank" rel="noopener">体验 QuantLens <svg width="16" height="16"><use href="#out"/></svg></a></div>
+</div>
+<div class="chart" id="spotlight">
+<div class="chart-top"><span><span class="knum">DEMO</span>抽样调查 · 交互实验</span><a href="#project/sampling-audit">查看研究 <svg width="13" height="13"><use href="#out"/></svg></a></div>
+<h2 id="statement" aria-live="polite">核验 500 条，估计误差降低 <strong>24.91%</strong></h2>
+<div class="legend"><span><i></i>简单随机</span><span><i></i>八层奈曼</span><span>RMSE（百分点）</span></div>
+<svg class="plot" id="curve" viewBox="0 0 476 168" role="img" aria-label="四种核验量下的准确率估计误差"></svg>
+<div class="chart-tools"><span>切换核验量</span><div id="sizes" role="group" aria-label="核验样本数"><button type="button">100</button><button type="button">250</button><button type="button" aria-pressed="true">500</button><button type="button">1000</button></div></div>
+</div></section>
+<section id="work" aria-labelledby="heading">
+<div class="row"><h2 id="heading">项目索引<span id="counter" class="counter" aria-live="polite"></span></h2><span class="small">SELECTED WORK</span></div>
+<div class="toolbar"><div class="filters" role="group" aria-label="项目方向">
+<button data-group="all" aria-pressed="true">全部</button><button data-group="analysis" aria-pressed="false">数据与商业</button><button data-group="model" aria-pressed="false">AI 与统计</button><button data-group="quant" aria-pressed="false">量化与产品</button>
+</div>
+<label class="search"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m15 15 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="search" type="search" aria-label="查找项目或方法" placeholder="查找项目或方法"></label></div>
+<div class="grid" id="cards"></div>
+<div id="empty" class="empty" hidden>未找到符合条件的项目。<button id="reset">清除筛选</button></div>
+<noscript>打开 <a href="Beile_Portfolio.pdf">PDF 作品集</a> 或浏览 <a href="https://github.com/angelabailey1228-collab/angelabailey1228-collab.github.io">GitHub 项目目录</a>。</noscript>
+</section></div>
+<section class="detail" id="detail" hidden><div class="detail-head"><a href="#work" class="back">←　返回项目索引</a><a id="source" target="_blank" rel="noopener" class="out">GitHub 源文件 <svg width="14" height="14"><use href="#out"/></svg></a></div><article id="body"></article><div class="actions" id="bottom"></div></section>
+</main>
+<footer class="foot wrap"><span>王贝乐　/　华东师范大学统计学院</span><a href="https://github.com/angelabailey1228-collab/angelabailey1228-collab.github.io" target="_blank" rel="noopener">GitHub 仓库 ↗</a><a href="#home">回到首页 ↑</a></footer>
+<script id="data" type="application/json">__PORTFOLIO_DATA__</script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const data=JSON.parse($('#data').textContent), byId=new Map(data.items.map(x=>[x.slug,x]));
+const repo='https://github.com/angelabailey1228-collab/angelabailey1228-collab.github.io';
+const ordered=[...data.pins.map(id=>byId.get(id)),...data.items.filter(x=>!data.pins.includes(x.slug))];
+const baseTitle=document.title;
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const chart=data.audit;
+function plot(i){
+ const [n,a,b]=chart[i], y=v=>141-v*33, x=t=>38+392*(t-100)/900, active=x(n), right=n==1000;
+ const label=(x,y,s,c='#abc8cd',align='middle',size=13)=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" font-size="'+size+'" font-family="Consolas,monospace" text-anchor="'+align+'">'+s+'</text>';
+ const line=(x,y,X,Y,stroke,more='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+X+'" y2="'+Y+'" stroke="'+stroke+'" '+more+'/>';
+ let svg='<defs><linearGradient id="wash" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#7debca" stop-opacity=".18"/><stop offset="1" stop-color="#7debca" stop-opacity="0"/></linearGradient></defs>';
+ for(let k=0;k<4;k++) svg+=line(33,y(k),450,y(k),'#2b4d57','stroke-dasharray="3 4"')+label(14,y(k)+4,k);
+ svg+=line(active,21,active,143,'#98c7c7','stroke-dasharray="4 4"');
+ chart.forEach((r,j)=>{svg+=label(x(r[0]),161,r[0],j===i?'white':'#a0bec4')});
+ for (let k=1;k<=2;k++){
+  const cl=k===1?'#ffc783':'#7debca',path=chart.map(r=>x(r[0])+','+y(r[k])).join(' ');
+  if(k===2)svg+='<polygon points="38,141 '+path+' 430,141" fill="url(#wash)"/>';
+  svg+='<polyline points="'+path+'" stroke="'+cl+'" stroke-width="2.5" stroke-linejoin="round" fill="none"/>';
+  chart.forEach((r,j)=>{svg+='<circle cx="'+x(r[0])+'" cy="'+y(r[k])+'" r="'+(i===j?5.8:3.8)+'" fill="'+cl+'" stroke="#0b2b38" stroke-width="2"/>'});
+  let xx=active+(right?-10:10), yy=y(chart[i][k])+(k===1?-11:22);
+  if(i===0&&k===1){xx+=4;yy=22}
+  svg+=label(xx,yy,chart[i][k].toFixed(3),cl,right?'end':'start',15);
+ }
+ $('#curve').innerHTML=svg;
+ $('#curve').setAttribute('aria-label','核验 '+n+' 条时，简单随机抽样的 RMSE 为 '+a.toFixed(3)+' 个百分点，八层奈曼为 '+b.toFixed(3)+' 个百分点');
+ $('#statement').innerHTML='核验 '+n+' 条，估计误差降低 <strong>'+((1-b/a)*100).toFixed(2)+'%</strong>';
+ $$('#sizes button').forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)));
+}
+if(chart?.length===4&&byId.has('sampling-audit')){plot(2);$$('#sizes button').forEach((el,i)=>el.onclick=()=>plot(i))}else $('#spotlight').hidden=true;
+const metrics={
+ 'night-market':['684 份','有效问卷 · 到访者 365 人',0],
+ 'business-model':['+6,207','模拟账期延长两个月后的资金缺口增量',2],
+ 'rag':['294 项','资料目录中的数据集条目',1],
+ 'quantlens':['+29,400 元','宽基从 20% 到 50% 的模拟损失增量',3],
+ 'lamp-ft':['2,008 天','扣除预热期的共同观测日',0],
+ 'onchain':['90% → 50%','合成反例 · 按记录与按事件等权',1]
+};
+let group='all',search=$('#search');
+function refresh(){
+ const q=search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+ const matches=ordered.filter(x=>(group==='all'||group===x.group)&&q.every(w=>[x.title,x.context,x.method,x.summary,x.slug,(x.html||'').replace(/<[^>]+>/g,' ')].join(' ').toLowerCase().includes(w)));
+ $('#counter').textContent=String(matches.length).padStart(2,'0'); $('#empty').hidden=matches.length!==0;
+ $$('.filters button').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.group===group)));
+ $('#cards').innerHTML=matches.map(p=>{
+   const s=p.slug,m=metrics[s],idx=ordered.indexOf(p);
+   const art=p.cover?'<img class="visual" width="1088" height="684" loading="lazy" src="'+esc(p.cover)+'" alt="'+esc(p.title)+'项目结果图">':m?'<div class="tile-metric tone'+m[2]+'"><strong>'+m[0]+'</strong><span>'+m[1]+'</span></div>':'';
+   return '<a class="card" href="#project/'+s+'"><div class="info"><div class="meta"><span class="card-tag">'+String(idx+1).padStart(2,'0')+'</span><span class="tag"></span>'+esc(p.context)+'</div><div class="row"><h3>'+esc(p.title)+'</h3><svg width="20" height="20"><use href="#out"/></svg></div><p>'+esc(p.summary)+'</p><div class="method">'+esc(p.method)+'</div></div>'+art+'</a>'
+ }).join('');
+}
+search.addEventListener('input',refresh);
+$$('.filters button').forEach(button=>button.onclick=()=>{group=button.dataset.group;refresh()});
+$('#reset').onclick=()=>{group='all';search.value='';refresh();search.focus()};
+let lastScroll=0,prev='';
+function route(){
+ const hash=location.hash,profile=hash==='#profile',p=hash.startsWith('#project/')?byId.get(hash.slice(9)):null, opened=Boolean(p||profile);
+ if(opened&&!$('#overview').hidden)lastScroll=window.scrollY;
+ $('#overview').hidden=opened;$('#detail').hidden=!opened;
+ if(opened){
+  const name=profile?'个人经历':p.title;
+  document.title=name+' · 王贝乐';
+  $('#source').href=repo+'/tree/main/'+(profile?'profile':'projects/'+p.slug);
+  $('#body').innerHTML=profile?data.profile:p.html;
+  $$('#body a').forEach(link=>{
+   const path=link.getAttribute('href');
+   if(/\.py$/.test(path)){link.href=repo+'/blob/main/'+path;link.target='_blank';link.rel='noopener noreferrer'}
+   if(path.endsWith('.csv'))link.download=path.split('/').pop();
+   if(path==='#home'){link.href='#work';link.textContent='返回项目索引'}
+  });
+  const next=profile?ordered[0]:ordered[(ordered.indexOf(p)+1)%ordered.length];
+  $('#bottom').innerHTML='<a class="button ghost" href="#work">← 所有项目</a><a class="button" href="#project/'+next.slug+'">下一项　'+esc(next.title)+' →</a>';
+  window.scrollTo(0,0);const h=$('#body h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}
+ }else{
+  document.title=baseTitle;
+  if(hash==='#work'&&prev&&lastScroll>$('#work').offsetTop-100)window.scrollTo(0,lastScroll);
+  else if(hash==='#work')$('#work').scrollIntoView();
+  else window.scrollTo(0,0);
+ }
+ prev=opened;
+}
+history.scrollRestoration='manual'; refresh(); route();
+window.addEventListener('hashchange',route);
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('#detail').hidden)location.hash='work'});
+</script>
+</body></html>
